@@ -29,8 +29,9 @@ class CheckSystemdService(NagiosPluginBase):
 
     Example output:
 
-    SRV OK - httpd running, 12.6M, 6 tasks| \\
-        service_name=httpd,service_tasks=6,service_memory=12.6M
+    SRV OK - httpd running, 12.6M, 6 tasks|service_tasks=6
+        service_memory=12.6M
+        service_name=httpd
     """
 
     DETAILS_BASE_RE = re.compile('''
@@ -45,7 +46,7 @@ class CheckSystemdService(NagiosPluginBase):
         self.add_param('service', NagiosPluginBase.REQUIRED_PARAMETER, '--service')
 
     def collect(self):
-        self.add_perf_data('service_name', self.service)
+        self.add_extra_data('service_name', self.service)
 
         is_enabled_output = self.read_command_output(['systemctl', 'is-enabled', self.service])
         is_enabled = self.contains_line(re.compile('^enabled$'), is_enabled_output)
@@ -63,7 +64,7 @@ class CheckSystemdService(NagiosPluginBase):
             if key == 'Tasks':
                 self.add_perf_data('service_tasks', line.group(2))
             elif key == 'Memory':
-                self.add_perf_data('service_memory', line.group(2))
+                self.add_extra_data('service_memory', line.group(2))
 
         details = ', {service_memory}, {service_tasks} tasks'
         if not is_active:
