@@ -32,7 +32,7 @@ class CheckMemory(NagiosPluginBase):
     Example output:
 
     MEM OK - 16G, 9G available (57%)| \\
-        mem_avail_kb=9298876KB mem_avail_percent=57% mem_total_kb=16300840KB
+        mem_avail_kb=9298876KB mem_avail_percent=57%;10:;5:;0;100 mem_total_kb=16300840KB
         mem_avail=9298876kB
         mem_total=16300840kB
         top_1_app=java:1681144:10.3:00_31_06:last-argument
@@ -74,7 +74,15 @@ class CheckMemory(NagiosPluginBase):
                 self.add_extra_data('mem_avail', SmartUnit.from_string(value + 'kB'))
 
         avail_amount = self.get_extra_data('mem_avail') / self.get_extra_data('mem_total')
-        self.add_perf_data('mem_avail_percent', avail_amount * 100, '%')
+        self.add_perf_data(
+            'mem_avail_percent',
+            avail_amount * 100,
+            '%',
+            warn=f'{self.warn_on * 100:g}:',
+            crit=f'{self.critical_on * 100:g}:',
+            minimum=0,
+            maximum=100,
+        )
 
         if avail_amount < self.warn_on:
             self.worsen_to_warning()
