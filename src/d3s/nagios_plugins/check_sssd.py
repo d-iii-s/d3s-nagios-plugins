@@ -61,7 +61,7 @@ class CheckSSSD(NagiosPluginBase):
         self.add_perf_data('status', domain_status)
         if domain_status != 'online':
             self.worsen_to_critical()
-        self.set_message_from_perf('domain {domain} is {status}')
+        self.set_message_from_data('domain {domain} is {status}')
 
 def main():
     """

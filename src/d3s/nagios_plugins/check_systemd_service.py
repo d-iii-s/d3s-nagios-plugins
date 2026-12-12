@@ -67,11 +67,11 @@ class CheckSystemdService(NagiosPluginBase):
 
         details = ', {service_memory}, {service_tasks} tasks'
         if not is_active:
-            self.set_message_from_perf('{service_name} not running')
+            self.set_message_from_data('{service_name} not running')
         elif not is_enabled:
-            self.set_message_from_perf('{service_name} running but not enabled' + details)
+            self.set_message_from_data('{service_name} running but not enabled' + details)
         else:
-            self.set_message_from_perf('{service_name} running' + details)
+            self.set_message_from_data('{service_name} running' + details)
 
 
 def main():

@@ -45,6 +45,7 @@ class NagiosPluginBase:
         self.status_ = 0
         self.message_ = "empty message"
         self.perf_data_ = {}
+        self.extra_data_ = {}
         self.params = {}
 
     def add_param(self, dest, default_value, param_name, type=None):
@@ -67,19 +68,45 @@ class NagiosPluginBase:
 
     def add_perf_data(self, name, value):
         """ Add performance data. """
+        self.check_name_is_free_(name, self.extra_data_)
         self.perf_data_[name] = value
 
     def get_perf_data(self, name):
         """ Get performance data. """
         return self.perf_data_[name]
 
+    def add_extra_data(self, name, value):
+        """
+        Add data that is not performance data.
+
+        It can be used in the status message and is reported in the long
+        output, but not as performance data.
+        """
+        self.check_name_is_free_(name, self.perf_data_)
+        self.extra_data_[name] = value
+
+    def get_extra_data(self, name):
+        """ Get extra data. """
+        return self.extra_data_[name]
+
+    def get_data(self, name):
+        """ Get extra or performance data. """
+        if name in self.extra_data_:
+            return self.extra_data_[name]
+        return self.perf_data_[name]
+
+    def check_name_is_free_(self, name, other_data):
+        """ Extra and performance data share a namespace (the message uses both). """
+        if name in other_data:
+            raise ValueError(f"data item {name!r} already used as the other kind of data")
+
     def set_message(self, msg):
         """ Set the main plugin message. """
         self.message_ = msg
 
-    def set_message_from_perf(self, msg):
-        """ Set the main plugin message with {placeholders} from perf data. """
-        self.set_message(msg.format(**self.perf_data_))
+    def set_message_from_data(self, msg):
+        """ Set the main plugin message with {placeholders} from extra and perf data. """
+        self.set_message(msg.format(**self.extra_data_, **self.perf_data_))
 
     def worsen_to_warning(self):
         """ Final plugin status would be warning or worse. """
@@ -195,6 +222,8 @@ class NagiosPluginBase:
             status=status_name,
             message=self.message_,
             perf=self.format_perf_data_()))
+        for line in self.format_extra_data_():
+            print(line)
         if terminate:
             sys.exit(self.status_)
 
@@ -210,3 +239,11 @@ class NagiosPluginBase:
                 value = str(value).lower()
             res.append("{}={}".format(key, value))
         return "|{}".format(",".join(res))
+
+    def format_extra_data_(self):
+        """ Formats extra data as lines of the long output. """
+        for key in sorted(self.extra_data_.keys()):
+            value = self.extra_data_[key]
+            if isinstance(value, bool):
+                value = str(value).lower()
+            yield "{}={}".format(key, value)

@@ -96,7 +96,7 @@ class CheckMemory(NagiosPluginBase):
                 break
 
         # Format final message
-        self.set_message_from_perf("{mem_total_kb:smart}, {mem_avail_kb:smart} available"
+        self.set_message_from_data("{mem_total_kb:smart}, {mem_avail_kb:smart} available"
                                    + " ({mem_avail_percent:.0f}%)")
 
 def main():

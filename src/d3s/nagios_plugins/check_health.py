@@ -83,7 +83,7 @@ class CheckHealth(NagiosPluginBase):
         self.add_perf_data('uptime', entry.group(1))
 
         # Format final message
-        self.set_message_from_perf("up {uptime}, {load_5min} load, {tasks_runnable} ready tasks")
+        self.set_message_from_data("up {uptime}, {load_5min} load, {tasks_runnable} ready tasks")
 
 def main():
     """

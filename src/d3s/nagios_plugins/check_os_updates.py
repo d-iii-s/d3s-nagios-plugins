@@ -80,7 +80,7 @@ class CheckOsUpdates(NagiosPluginBase):
 
     def finalize_outcome_(self, distribution_name):
         msg = ''.join(self.get_summary_message_parts_(distribution_name))
-        self.set_message_from_perf(msg)
+        self.set_message_from_data(msg)
 
         def degrade_when_(perf_data_item, warning_limit, critical_limit):
             count = self.get_perf_data(perf_data_item)
@@ -208,7 +208,7 @@ class CheckOsUpdates(NagiosPluginBase):
             self.collect_centos_()
         else:
             self.worsen_to_critical()
-            self.set_message_from_perf('unsupported OS {os_id}')
+            self.set_message_from_data('unsupported OS {os_id}')
 
 
 def main():
