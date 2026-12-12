@@ -155,9 +155,9 @@ class CheckOsUpdates(NagiosPluginBase):
             )
         )
         outdated = len(outdated_list)
-        self.add_perf_data('os_outdated_packages', outdated)
+        self.add_perf_data('os_outdated_packages', outdated, '')
         security_updates = len([i for i in security_list if i['type'] == 'security'])
-        self.add_perf_data('os_security_updates', security_updates)
+        self.add_perf_data('os_security_updates', security_updates, '')
 
         self.finalize_outcome_(distribution_name)
 

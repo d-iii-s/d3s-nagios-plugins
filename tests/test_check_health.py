@@ -20,6 +20,6 @@ Buffers:              12 kB
 def test_smoke(mp):
     mp.run(CheckHealth())
     assert mp.get_stdout() == "\n".join([
-        "HEALTH OK - up 1 day, 0.79 load, 1 ready tasks|load_15min=0.86,load_1min=0.39,load_5min=0.79,mem_avail_kb=9947436,mem_total_kb=16300840,tasks_runnable=1,tasks_total=952",
+        "HEALTH OK - up 1 day, 0.79 load, 1 ready tasks|load_15min=0.86 load_1min=0.39 load_5min=0.79 mem_avail_kb=9947436KB mem_total_kb=16300840KB tasks_runnable=1 tasks_total=952",
         "uptime=1 day",
     ])

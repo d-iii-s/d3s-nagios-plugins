@@ -25,9 +25,9 @@ Usage:
 Example output:
 
     HEALTH OK - up 1 day, 0.79 load, 1 ready tasks|\
-        mem_total_kb=16300840,mem_avail_kb=9947436,\
-        load_1min=0.39,load_5min=0.79,load_15min=0.86,\
-        tasks_runnable=1,tasks_total=952
+        load_15min=0.86 load_1min=0.39 load_5min=0.79 \
+        mem_avail_kb=9947436KB mem_total_kb=16300840KB \
+        tasks_runnable=1 tasks_total=952
         uptime=1 day
 
 """
@@ -66,17 +66,17 @@ class CheckHealth(NagiosPluginBase):
             key = entry.group(1)
             value = entry.group(2)
             if key == 'MemTotal':
-                self.add_perf_data('mem_total_kb', value)
+                self.add_perf_data('mem_total_kb', value, 'KB')
             elif key == 'MemAvailable':
-                self.add_perf_data('mem_avail_kb', value)
+                self.add_perf_data('mem_avail_kb', value, 'KB')
 
         # Get load average
         entry = next(self.grep_lines(CheckHealth.LOAD_AVG_RE, self.read_file('/proc/loadavg')))
-        self.add_perf_data('load_1min', entry.group(1))
-        self.add_perf_data('load_5min', entry.group(2))
-        self.add_perf_data('load_15min', entry.group(3))
-        self.add_perf_data('tasks_runnable', entry.group(4))
-        self.add_perf_data('tasks_total', entry.group(5))
+        self.add_perf_data('load_1min', entry.group(1), '')
+        self.add_perf_data('load_5min', entry.group(2), '')
+        self.add_perf_data('load_15min', entry.group(3), '')
+        self.add_perf_data('tasks_runnable', entry.group(4), '')
+        self.add_perf_data('tasks_total', entry.group(5), '')
 
         # Read uptime information
         entry = next(self.grep_lines(CheckHealth.UPTIME_RE, self.read_command_output(['uptime'])))

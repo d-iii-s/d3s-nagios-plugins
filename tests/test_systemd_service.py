@@ -28,5 +28,5 @@ Jan 01 01:00:00 machine.example.com sshd-session[12100]: Accepted publickey for 
 Jan 01 01:01:01 machine.example.com sshd-session[12100]: pam_unix(sshd:session): session opened for user guest(uid=1000) by guest(uid=0)
  """)
     mp.run(CheckSystemdService(), '--service=sshd')
-    assert mp.get_stdout() == "SRV OK - sshd running, 888K, 1 tasks|service_tasks=1\nservice_memory=888K\nservice_name=sshd"
+    assert mp.get_stdout() == "SRV OK - sshd running, 888K, 1 tasks|service_memory_bytes=909312B service_tasks=1\nservice_memory=888K\nservice_name=sshd"
 

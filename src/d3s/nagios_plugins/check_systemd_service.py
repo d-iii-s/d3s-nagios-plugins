@@ -19,6 +19,7 @@
 
 import re
 from d3s.nagios import NagiosPluginBase
+from d3s.units import SmartUnit
 
 
 class CheckSystemdService(NagiosPluginBase):
@@ -29,7 +30,7 @@ class CheckSystemdService(NagiosPluginBase):
 
     Example output:
 
-    SRV OK - httpd running, 12.6M, 6 tasks|service_tasks=6
+    SRV OK - httpd running, 12.6M, 6 tasks|service_memory_bytes=13212058B service_tasks=6
         service_memory=12.6M
         service_name=httpd
     """
@@ -62,9 +63,10 @@ class CheckSystemdService(NagiosPluginBase):
         for line in self.grep_lines(CheckSystemdService.DETAILS_BASE_RE, status_output):
             key = line.group(1)
             if key == 'Tasks':
-                self.add_perf_data('service_tasks', line.group(2))
+                self.add_perf_data('service_tasks', line.group(2), '')
             elif key == 'Memory':
                 self.add_extra_data('service_memory', line.group(2))
+                self.add_perf_data('service_memory_bytes', round(float(SmartUnit.from_string(line.group(2)))), 'B')
 
         details = ', {service_memory}, {service_tasks} tasks'
         if not is_active:
