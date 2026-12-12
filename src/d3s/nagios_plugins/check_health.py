@@ -27,7 +27,7 @@ Example output:
     HEALTH OK - up 1 day, 0.79 load, 1 ready tasks|\
         mem_total_kb=16300840,mem_avail_kb=9947436,\
         load_1min=0.39,load_5min=0.79,load_15min=0.86,\
-        tasks_runnable=1,tasks_total=952,\
+        tasks_runnable=1,tasks_total=952
         uptime=1 day
 
 """
@@ -80,7 +80,7 @@ class CheckHealth(NagiosPluginBase):
 
         # Read uptime information
         entry = next(self.grep_lines(CheckHealth.UPTIME_RE, self.read_command_output(['uptime'])))
-        self.add_perf_data('uptime', entry.group(1))
+        self.add_extra_data('uptime', entry.group(1))
 
         # Format final message
         self.set_message_from_data("up {uptime}, {load_5min} load, {tasks_runnable} ready tasks")
