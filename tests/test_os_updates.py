@@ -27,7 +27,7 @@ VERSION_CODENAME=""
 def test_fedora_without_updates(mp):
     patch_for_fedora(mp, 43, '7.0.0-test.fc43.x86_64',  "", "")
     mp.run(CheckOsUpdates())
-    assert mp.get_stdout() == "OS-UPDATES OK - Fedora 43, 0 out-dated packages|os_id=fedora,os_is_maintained=true,os_kernel=7.0.0-test.fc43.x86_64,os_latest_version=43,os_outdated_packages=0,os_security_updates=0,os_version=43"
+    assert mp.get_stdout() == "OS-UPDATES OK - Fedora 43, 0 out-dated packages|os_outdated_packages=0,os_security_updates=0\nos_id=fedora\nos_is_maintained=true\nos_kernel=7.0.0-test.fc43.x86_64\nos_latest_version=43\nos_version=43"
 
 
 def test_fedora_with_few_updates(mp):
@@ -47,7 +47,7 @@ FEDORA-2026-0000000001 bugfix      None                                   bravo-
 FEDORA-2026-0000000002 security    Low                                  charlie-1.2.3-2.fc43.x86_64 2026-01-03 00:00:00
 """)
     mp.run(CheckOsUpdates())
-    assert mp.get_stdout() == "OS-UPDATES OK - Fedora 43, 1 security updates, 5 out-dated packages|os_id=fedora,os_is_maintained=true,os_kernel=7.0.0-test.fc43.x86_64,os_latest_version=43,os_outdated_packages=5,os_security_updates=1,os_version=43"
+    assert mp.get_stdout() == "OS-UPDATES OK - Fedora 43, 1 security updates, 5 out-dated packages|os_outdated_packages=5,os_security_updates=1\nos_id=fedora\nos_is_maintained=true\nos_kernel=7.0.0-test.fc43.x86_64\nos_latest_version=43\nos_version=43"
 
 
 def test_fedora_with_critical_updates(mp):
@@ -66,7 +66,7 @@ FEDORA-2026-0000000001 security    None                                   bravo-
 FEDORA-2026-0000000002 security    Low                                  charlie-1.2.3-2.fc43.x86_64 2026-01-03 00:00:00
 """)
     mp.run(CheckOsUpdates(), '--security-updates-warning-limit=1')
-    assert mp.get_stdout() == "OS-UPDATES WARNING - Fedora 43, 2 security updates, 4 out-dated packages|os_id=fedora,os_is_maintained=true,os_kernel=7.0.0-test.fc43.x86_64,os_latest_version=43,os_outdated_packages=4,os_security_updates=2,os_version=43"
+    assert mp.get_stdout() == "OS-UPDATES WARNING - Fedora 43, 2 security updates, 4 out-dated packages|os_outdated_packages=4,os_security_updates=2\nos_id=fedora\nos_is_maintained=true\nos_kernel=7.0.0-test.fc43.x86_64\nos_latest_version=43\nos_version=43"
 
 
 def test_fedora_outdated(mp):
@@ -84,7 +84,7 @@ FEDORA-2024-0000000001 security    High                                   bravo-
 FEDORA-2024-0000000002 security    Low                                  charlie-1.2.3-2.fc42.x86_64 2024-01-03 00:00:00
 """)
     mp.run(CheckOsUpdates())
-    assert mp.get_stdout() == "OS-UPDATES WARNING - Fedora 42 (43 available), 2 security updates, 3 out-dated packages|os_id=fedora,os_is_maintained=true,os_kernel=7.0.0-test.fc42.x86_64,os_latest_version=43,os_outdated_packages=3,os_security_updates=2,os_version=42"
+    assert mp.get_stdout() == "OS-UPDATES WARNING - Fedora 42 (43 available), 2 security updates, 3 out-dated packages|os_outdated_packages=3,os_security_updates=2\nos_id=fedora\nos_is_maintained=true\nos_kernel=7.0.0-test.fc42.x86_64\nos_latest_version=43\nos_version=42"
 
 
 def test_fedora_unmaintained(mp):
@@ -99,5 +99,5 @@ FEDORA-2024-0000000000 Moderate/Sec. alpha-1.2.3-2.fc38.x86_64
 FEDORA-2024-0000000001 Unknown/Sec.  bravo-1.2.3-2.fc38.x86_64
 """)
     mp.run(CheckOsUpdates())
-    assert mp.get_stdout() == "OS-UPDATES CRITICAL - Fedora 38 is past its EOL (43 available), 2 security updates, 2 out-dated packages|os_id=fedora,os_is_maintained=false,os_kernel=6.0.0-test.fc38.x86_64,os_latest_version=43,os_outdated_packages=2,os_security_updates=2,os_version=38"
+    assert mp.get_stdout() == "OS-UPDATES CRITICAL - Fedora 38 is past its EOL (43 available), 2 security updates, 2 out-dated packages|os_outdated_packages=2,os_security_updates=2\nos_id=fedora\nos_is_maintained=false\nos_kernel=6.0.0-test.fc38.x86_64\nos_latest_version=43\nos_version=38"
 
