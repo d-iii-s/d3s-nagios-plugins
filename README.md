@@ -56,9 +56,10 @@ are not Nagios plugins and are not meant to be run by Nagios.
 Converts the Nagios `status.dat` file to JSON which is easier to parse by
 other tools (e.g. a Jinja template and similar).
 
-For each host and service it reports the state, time in that state, flags
-(acknowledged, soft state, downtime, flapping), the plugin output, the long
-plugin output and the performance data (both parsed and raw).
+For each host and service it reports the state, time in that state, the times
+of the last and next check, flags (acknowledged, soft state, downtime,
+flapping), the plugin output, the long plugin output and the performance data
+(both parsed and raw).
 
 ```shell
 nagios_d3s_status_dat_to_json [--sort | --worst-first] [/var/spool/nagios/status.dat]

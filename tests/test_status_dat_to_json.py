@@ -8,6 +8,11 @@ from d3s import status_dat_to_json as conv
 
 NOW = 1_700_000_000
 
+
+def ts(timestamp):
+    """Expected local-time formatting of a timestamp (time zone independent)."""
+    return time.strftime("%Y-%m-%d %H:%M:%S %Z", time.localtime(timestamp))
+
 STATUS_DAT = """\
 ########################################
 #          NAGIOS STATUS FILE
@@ -24,6 +29,8 @@ hoststatus {
 \thas_been_checked=1
 \tplugin_output=PING OK
 \tlast_state_change=1699996400
+\tlast_check=1699999800
+\tnext_check=1700000100
 \t}
 
 hoststatus {
@@ -44,6 +51,8 @@ servicestatus {
 \tlong_plugin_output=line one\\nline two
 \tperformance_data=load1=0.5;4;8;0 'load 5'=0.25;3;6
 \tlast_state_change=1699900000
+\tlast_check=1699999900
+\tnext_check=1700000200
 \t}
 
 servicestatus {
@@ -57,6 +66,8 @@ servicestatus {
 \tplugin_output=DISK WARNING
 \tperformance_data=/=95%;80;90;0;100
 \tlast_state_change=1699999000
+\tlast_check=1699999990
+\tnext_check=0
 \t}
 
 servicestatus {
@@ -65,6 +76,7 @@ servicestatus {
 \tcurrent_state=0
 \thas_been_checked=0
 \tplugin_output=
+\tnext_check=1700000050
 \t}
 
 servicestatus {
@@ -120,6 +132,8 @@ def test_full_conversion_worst_first():
                 "state": "DOWN",
                 "since": 1699999940,
                 "for": "1m",
+                "last_check": "",
+                "next_check": "",
                 "flags": ["acknowledged"],
                 "output": "PING CRITICAL",
                 "long_output": [],
@@ -133,6 +147,8 @@ def test_full_conversion_worst_first():
                 "state": "UP",
                 "since": 1699996400,
                 "for": "1h 0m",
+                "last_check": ts(1699999800),
+                "next_check": ts(1700000100),
                 "flags": [],
                 "output": "PING OK",
                 "long_output": [],
@@ -145,6 +161,8 @@ def test_full_conversion_worst_first():
                         "state": "WARNING",
                         "since": 1699999000,
                         "for": "16m",
+                        "last_check": ts(1699999990),
+                        "next_check": "",
                         "flags": ["soft 2/3"],
                         "output": "DISK WARNING",
                         "long_output": [],
@@ -159,6 +177,8 @@ def test_full_conversion_worst_first():
                         "state": "PENDING",
                         "since": 0,
                         "for": "",
+                        "last_check": "",
+                        "next_check": ts(1700000050),
                         "flags": [],
                         "output": "",
                         "long_output": [],
@@ -170,6 +190,8 @@ def test_full_conversion_worst_first():
                         "state": "OK",
                         "since": 1699900000,
                         "for": "1d 3h",
+                        "last_check": ts(1699999900),
+                        "next_check": ts(1700000200),
                         "flags": [],
                         "output": "LOAD OK",
                         "long_output": ["line one", "line two"],
@@ -188,6 +210,8 @@ def test_full_conversion_worst_first():
                 "state": "UNKNOWN",
                 "since": 0,
                 "for": "",
+                "last_check": "",
+                "next_check": "",
                 "flags": [],
                 "output": "",
                 "long_output": [],
@@ -200,6 +224,8 @@ def test_full_conversion_worst_first():
                         "state": "WARNING",
                         "since": 0,
                         "for": "",
+                        "last_check": "",
+                        "next_check": "",
                         "flags": ["downtime", "flapping"],
                         "output": "WARN",
                         "long_output": [],
@@ -342,3 +368,8 @@ def test_main_output_has_sorted_keys_and_four_space_indent(tmp_path, capsys):
     assert text == json.dumps(parsed, indent=4, sort_keys=True) + "\n"
     host = parsed["hosts"][0]
     assert list(host) == sorted(host)
+
+
+def test_format_timestamp():
+    assert conv.format_timestamp(NOW) == ts(NOW)
+    assert conv.format_timestamp(0) == ""

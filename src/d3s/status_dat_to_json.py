@@ -13,6 +13,7 @@ import re
 import sys
 import time
 
+TIME_FORMAT = "%Y-%m-%d %H:%M:%S %Z"
 DEFAULT_STATUS_FILE = "/var/spool/nagios/status.dat"
 
 HOST_STATE_NAMES = {
@@ -162,6 +163,13 @@ def build_flags(attributes, state):
     return flags
 
 
+def format_timestamp(timestamp):
+    """Format a Unix timestamp as local time; empty string for 0 (never/unset)."""
+    if not timestamp:
+        return ""
+    return time.strftime(TIME_FORMAT, time.localtime(timestamp))
+
+
 def build_entry(attributes, state_names, now):
     """Build the common part of a host or service entry."""
     try:
@@ -181,6 +189,8 @@ def build_entry(attributes, state_names, now):
         "state": state,
         "since": last_state_change,
         "for": time_in_state,
+        "last_check": format_timestamp(int(attributes.get("last_check") or 0)),
+        "next_check": format_timestamp(int(attributes.get("next_check") or 0)),
         "flags": build_flags(attributes, state),
         "output": attributes.get("plugin_output", ""),
         "long_output": parse_long_output(attributes.get("long_plugin_output", "")),
@@ -211,6 +221,8 @@ def collect_hosts(blocks, now):
                     "state": "UNKNOWN",
                     "since": 0,
                     "for": "",
+                    "last_check": "",
+                    "next_check": "",
                     "flags": [],
                     "output": "",
                     "long_output": [],
@@ -282,7 +294,7 @@ def convert(blocks, now, status_age_seconds, sort=keep_order):
     hosts = sort(hosts)
 
     return {
-        "generated": time.strftime("%Y-%m-%d %H:%M:%S %Z", time.localtime(now)),
+        "generated": format_timestamp(now),
         "status_age": format_duration(status_age_seconds),
         "summary": count_states(hosts),
         "hosts": hosts,
