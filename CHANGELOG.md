@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+* `check_package_versions` reports versions of kernel, glibc, OpenSSL and other notable packages (Claude driven, @vhotspur reviewed)
 * Extra (non-performance) data are reported as long output (Claude driven, @vhotspur reviewed)
 * `check_memory`, `check_os_updates`: warning/critical limits in performance data (Claude driven, @vhotspur reviewed)
 * `check_systemd_service`: report memory usage in bytes (Claude driven, @vhotspur reviewed)
