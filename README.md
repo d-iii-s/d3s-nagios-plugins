@@ -38,7 +38,7 @@ Checks that GNU/Linux system is up-to-date.
 
 Reports kernel, glibc and OpenSSL versions (and versions of other notable
 packages such as SSH, Nginx, Apache, PHP or libvirt as extra data). Supports
-DNF and APT based systems. It does not warn, unless it cannot read the
+DNF, APT and Pacman based systems. It does not warn, unless it cannot read the
 information.
 
 

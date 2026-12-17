@@ -36,6 +36,11 @@ PACKAGE_MANAGERS = {
         'command': ['dpkg-query', '-W', '-f', '${db:Status-Abbrev} ${Package} ${Version}\\n'],
         'line_re': re.compile(r'^ii\s+(?P<name>\S+)\s+(?P<version>\S+)$'),
     },
+    # Arch systems.
+    'pacman': {
+        'command': ['pacman', '-Q'],
+        'line_re': re.compile(r'^(?P<name>\S+)\s+(?P<version>\S+)$'),
+    },
 }
 
 # Maps distribution IDs (ID and ID_LIKE from /etc/os-release) to package managers.
@@ -45,24 +50,25 @@ OS_PACKAGE_MANAGERS = {
     'centos': 'dnf',
     'debian': 'apt',
     'ubuntu': 'apt',
+    'arch': 'pacman',
 }
 
 # Packages to report, the key is used as the name of the reported value.
 # The value maps the package manager to a regular expression that must match
 # the whole package name (several packages may match, e.g., versioned names).
 PACKAGES = {
-    'glibc': {'dnf': r'glibc', 'apt': r'libc6'},
-    'openssl': {'dnf': r'openssl-libs', 'apt': r'libssl[0-9.]+(t64)?'},
-    'openssh': {'dnf': r'openssh-server', 'apt': r'openssh-server'},
-    'nginx': {'dnf': r'nginx', 'apt': r'nginx'},
-    'apache': {'dnf': r'httpd', 'apt': r'apache2'},
-    'php': {'dnf': r'php-cli', 'apt': r'php[0-9.]*-cli'},
-    'libvirt': {'dnf': r'libvirt-daemon', 'apt': r'libvirt-daemon'},
-    'systemd': {'dnf': r'systemd', 'apt': r'systemd'},
-    'sudo': {'dnf': r'sudo', 'apt': r'sudo'},
-    'curl': {'dnf': r'curl', 'apt': r'curl'},
-    'mariadb': {'dnf': r'mariadb-server', 'apt': r'mariadb-server'},
-    'postgresql': {'dnf': r'postgresql-server', 'apt': r'postgresql-[0-9]+'},
+    'glibc': {'dnf': r'glibc', 'apt': r'libc6', 'pacman': r'glibc'},
+    'openssl': {'dnf': r'openssl-libs', 'apt': r'libssl[0-9.]+(t64)?', 'pacman': r'openssl'},
+    'openssh': {'dnf': r'openssh-server', 'apt': r'openssh-server', 'pacman': r'openssh'},
+    'nginx': {'dnf': r'nginx', 'apt': r'nginx', 'pacman': r'nginx(-mainline)?'},
+    'apache': {'dnf': r'httpd', 'apt': r'apache2', 'pacman': r'apache'},
+    'php': {'dnf': r'php-cli', 'apt': r'php[0-9.]*-cli', 'pacman': r'php'},
+    'libvirt': {'dnf': r'libvirt-daemon', 'apt': r'libvirt-daemon', 'pacman': r'libvirt'},
+    'systemd': {'dnf': r'systemd', 'apt': r'systemd', 'pacman': r'systemd'},
+    'sudo': {'dnf': r'sudo', 'apt': r'sudo', 'pacman': r'sudo'},
+    'curl': {'dnf': r'curl', 'apt': r'curl', 'pacman': r'curl'},
+    'mariadb': {'dnf': r'mariadb-server', 'apt': r'mariadb-server', 'pacman': r'mariadb'},
+    'postgresql': {'dnf': r'postgresql-server', 'apt': r'postgresql-[0-9]+', 'pacman': r'postgresql'},
 }
 
 # Packages shown in the status message.

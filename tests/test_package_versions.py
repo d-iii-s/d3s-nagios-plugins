@@ -27,6 +27,20 @@ gpg-pubkey 105ef944-65ca83d1
 """)
 
 
+def patch_arch(mp, os_release='ID=arch\n'):
+    patch_os_release(mp, os_release)
+    mp.patch_process('uname -r', '6.12.1-arch1-1')
+    mp.patch_process('pacman -Q', """
+bash 5.2.037-2
+glibc 2.40+r16+gaa533d58ff-2
+openssl 3.4.0-1
+openssh 9.9p1-1
+nginx-mainline 1:1.27.3-1
+php 8.3.14-1
+linux 6.12.1.arch1-1
+""")
+
+
 def patch_debian(mp, os_release='ID=debian\nVERSION_ID="12"\n'):
     patch_os_release(mp, os_release)
     mp.patch_process('uname -r', '6.1.0-37-amd64')
@@ -182,3 +196,24 @@ dpkg-query: no packages found matching libvirt-daemon
         "package_manager=apt",
         "php=8.1.34-9+0~20261021.82+ubuntu22.04~1.gbp4e430a, 8.4.27-1+0~20261021.57+ubuntu22.04~1.gbp7636b9",
     ]
+
+
+def test_arch(mp):
+    patch_arch(mp)
+    mp.run(CheckPackageVersions())
+    assert mp.get_stdout().split('\n') == [
+        "PKG-VERSIONS OK - kernel 6.12.1-arch1-1, glibc 2.40+r16+gaa533d58ff-2, openssl 3.4.0-1",
+        "glibc=2.40+r16+gaa533d58ff-2",
+        "kernel=6.12.1-arch1-1",
+        "nginx=1:1.27.3-1",
+        "openssh=9.9p1-1",
+        "openssl=3.4.0-1",
+        "package_manager=pacman",
+        "php=8.3.14-1",
+    ]
+
+
+def test_arch_derivative_is_recognized_by_id_like(mp):
+    patch_arch(mp, 'ID=endeavouros\nID_LIKE=arch\n')
+    mp.run(CheckPackageVersions())
+    assert "package_manager=pacman" in mp.get_stdout().split('\n')
