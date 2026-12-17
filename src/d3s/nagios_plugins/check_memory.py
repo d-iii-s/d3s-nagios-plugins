@@ -32,9 +32,11 @@ class CheckMemory(NagiosPluginBase):
     Example output:
 
     MEM OK - 16G, 9G available (57%)| \\
-        mem_total_kb=16300840K,mem_avail_kb=9298876K,mem_avail_percent=57., \\
-        top_1_app=java:1681144:10.3:00_31_06:last-argument, \\
-        top_2_app=... \\
+        mem_avail_kb=9298876KB mem_avail_percent=57%;10:;5:;0;100 mem_total_kb=16300840KB
+        mem_avail=9298876kB
+        mem_total=16300840kB
+        top_1_app=java:1681144:10.3:00_31_06:last-argument
+        top_2_app=...
         ...
     """
 
@@ -65,12 +67,22 @@ class CheckMemory(NagiosPluginBase):
             key = entry.group(1)
             value = entry.group(2)
             if key == 'MemTotal':
-                self.add_perf_data('mem_total_kb', SmartUnit.from_string(value + 'kB'))
+                self.add_perf_data('mem_total_kb', value, 'KB')
+                self.add_extra_data('mem_total', SmartUnit.from_string(value + 'kB'))
             elif key == 'MemAvailable':
-                self.add_perf_data('mem_avail_kb', SmartUnit.from_string(value + 'kB'))
+                self.add_perf_data('mem_avail_kb', value, 'KB')
+                self.add_extra_data('mem_avail', SmartUnit.from_string(value + 'kB'))
 
-        avail_amount = self.get_perf_data('mem_avail_kb') / self.get_perf_data('mem_total_kb')
-        self.add_perf_data('mem_avail_percent', avail_amount * 100)
+        avail_amount = self.get_extra_data('mem_avail') / self.get_extra_data('mem_total')
+        self.add_perf_data(
+            'mem_avail_percent',
+            avail_amount * 100,
+            '%',
+            warn=f'{self.warn_on * 100:g}:',
+            crit=f'{self.critical_on * 100:g}:',
+            minimum=0,
+            maximum=100,
+        )
 
         if avail_amount < self.warn_on:
             self.worsen_to_warning()
@@ -90,13 +102,13 @@ class CheckMemory(NagiosPluginBase):
                 arg=line.group(5).replace(':', '_')
             )
             key = 'top_{}_app'.format(index)
-            self.add_perf_data(key, value)
+            self.add_extra_data(key, value)
             index = index + 1
             if index > self.top_eaters_count:
                 break
 
         # Format final message
-        self.set_message_from_perf("{mem_total_kb:smart}, {mem_avail_kb:smart} available"
+        self.set_message_from_data("{mem_total:smart}, {mem_avail:smart} available"
                                    + " ({mem_avail_percent:.0f}%)")
 
 def main():

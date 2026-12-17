@@ -22,6 +22,7 @@ Nagios-releated utilities.
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import urllib.request
@@ -40,11 +41,15 @@ class NagiosPluginBase:
 
     REQUIRED_PARAMETER = object()
 
+    # Units of measurement allowed in Nagios performance data.
+    PERF_UNITS = ('', 's', 'ms', 'us', '%', 'B', 'KB', 'MB', 'GB', 'TB', 'c')
+
     def __init__(self, name):
         self.name_ = name
         self.status_ = 0
         self.message_ = "empty message"
         self.perf_data_ = {}
+        self.extra_data_ = {}
         self.params = {}
 
     def add_param(self, dest, default_value, param_name, type=None):
@@ -65,21 +70,68 @@ class NagiosPluginBase:
         """ Called from run() to actually collect monitored information. """
         raise NotImplementedError("Re-implement in subclass!")
 
-    def add_perf_data(self, name, value):
-        """ Add performance data. """
-        self.perf_data_[name] = value
+    def add_perf_data(self, name, value, unit, warn=None, crit=None, minimum=None, maximum=None):
+        """
+        Add Nagios performance data.
+
+        The value must be numeric and the unit one of PERF_UNITS (use '' for
+        none). Warning/critical thresholds and bounds are optional.
+        """
+        self.check_name_is_free_(name, self.extra_data_)
+        if unit not in NagiosPluginBase.PERF_UNITS:
+            raise ValueError(f"performance data {name!r} has invalid unit {unit!r}")
+        if isinstance(value, bool):
+            raise ValueError(f"performance data {name!r} must be numeric, got {value!r}")
+        try:
+            float(value)
+        except (TypeError, ValueError):
+            raise ValueError(f"performance data {name!r} must be numeric, got {value!r}") from None
+        self.perf_data_[name] = {
+            'value': value,
+            'unit': unit,
+            'warn': warn,
+            'crit': crit,
+            'min': minimum,
+            'max': maximum,
+        }
 
     def get_perf_data(self, name):
         """ Get performance data. """
-        return self.perf_data_[name]
+        return self.perf_data_[name]['value']
+
+    def add_extra_data(self, name, value):
+        """
+        Add data that is not performance data.
+
+        It can be used in the status message and is reported in the long
+        output, but not as performance data.
+        """
+        self.check_name_is_free_(name, self.perf_data_)
+        self.extra_data_[name] = value
+
+    def get_extra_data(self, name):
+        """ Get extra data. """
+        return self.extra_data_[name]
+
+    def get_data(self, name):
+        """ Get extra or performance data. """
+        if name in self.extra_data_:
+            return self.extra_data_[name]
+        return self.get_perf_data(name)
+
+    def check_name_is_free_(self, name, other_data):
+        """ Extra and performance data share a namespace (the message uses both). """
+        if name in other_data:
+            raise ValueError(f"data item {name!r} already used as the other kind of data")
 
     def set_message(self, msg):
         """ Set the main plugin message. """
         self.message_ = msg
 
-    def set_message_from_perf(self, msg):
-        """ Set the main plugin message with {placeholders} from perf data. """
-        self.set_message(msg.format(**self.perf_data_))
+    def set_message_from_data(self, msg):
+        """ Set the main plugin message with {placeholders} from extra and perf data. """
+        perf_values = {name: item['value'] for name, item in self.perf_data_.items()}
+        self.set_message(msg.format(**self.extra_data_, **perf_values))
 
     def worsen_to_warning(self):
         """ Final plugin status would be warning or worse. """
@@ -195,18 +247,46 @@ class NagiosPluginBase:
             status=status_name,
             message=self.message_,
             perf=self.format_perf_data_()))
+        for line in self.format_extra_data_():
+            print(line)
         if terminate:
             sys.exit(self.status_)
 
     def format_perf_data_(self):
-        """ Formats performance data as CSV. """
+        """ Formats performance data in the Nagios format (space-separated). """
         if not self.perf_data_:
             return ""
         res = []
-        keys = sorted(self.perf_data_.keys())
-        for key in keys:
-            value = self.perf_data_[key]
+        for key in sorted(self.perf_data_.keys()):
+            item = self.perf_data_[key]
+            label = key
+            if re.search("[\\s=']", label):
+                label = "'{}'".format(label.replace("'", "''"))
+            fields = [
+                "{}{}".format(self.format_perf_number_(item['value']), item['unit']),
+                self.format_perf_number_(item['warn']),
+                self.format_perf_number_(item['crit']),
+                self.format_perf_number_(item['min']),
+                self.format_perf_number_(item['max']),
+            ]
+            while len(fields) > 1 and fields[-1] == '':
+                fields.pop()
+            res.append("{}={}".format(label, ";".join(fields)))
+        return "|{}".format(" ".join(res))
+
+    # pylint: disable=no-self-use
+    def format_perf_number_(self, value):
+        """ Formats a number (or a Nagios range) for performance data. """
+        if value is None:
+            return ""
+        if isinstance(value, float) and value.is_integer():
+            return str(int(value))
+        return str(value)
+
+    def format_extra_data_(self):
+        """ Formats extra data as lines of the long output. """
+        for key in sorted(self.extra_data_.keys()):
+            value = self.extra_data_[key]
             if isinstance(value, bool):
                 value = str(value).lower()
-            res.append("{}={}".format(key, value))
-        return "|{}".format(",".join(res))
+            yield "{}={}".format(key, value)

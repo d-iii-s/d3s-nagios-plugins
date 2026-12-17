@@ -56,19 +56,19 @@ class CheckOsUpdates(NagiosPluginBase):
     def update_eol_(self, product_id):
         eol_info = self.get_endoflife_info(
             product_id,
-            self.get_perf_data('os_version')
+            self.get_extra_data('os_version')
         )
-        self.add_perf_data('os_latest_version', eol_info['latest'])
-        self.add_perf_data('os_is_maintained', eol_info['is_maintained'])
+        self.add_extra_data('os_latest_version', eol_info['latest'])
+        self.add_extra_data('os_is_maintained', eol_info['is_maintained'])
 
     def get_summary_message_parts_(self, distribution_name):
         yield f'{distribution_name} {{os_version}}'
 
-        if not self.get_perf_data('os_is_maintained'):
+        if not self.get_extra_data('os_is_maintained'):
             yield ' is past its EOL'
 
-        latest = self.get_perf_data('os_latest_version')
-        if self.get_perf_data('os_version') != latest:
+        latest = self.get_extra_data('os_latest_version')
+        if self.get_extra_data('os_version') != latest:
             yield f' ({latest} available)'
 
         yield ','
@@ -80,7 +80,7 @@ class CheckOsUpdates(NagiosPluginBase):
 
     def finalize_outcome_(self, distribution_name):
         msg = ''.join(self.get_summary_message_parts_(distribution_name))
-        self.set_message_from_perf(msg)
+        self.set_message_from_data(msg)
 
         def degrade_when_(perf_data_item, warning_limit, critical_limit):
             count = self.get_perf_data(perf_data_item)
@@ -100,9 +100,9 @@ class CheckOsUpdates(NagiosPluginBase):
             self.security_updates_critical_on
         )
 
-        if self.get_perf_data('os_version') != self.get_perf_data('os_latest_version'):
+        if self.get_extra_data('os_version') != self.get_extra_data('os_latest_version'):
             self.worsen_to_warning()
-        if not self.get_perf_data('os_is_maintained'):
+        if not self.get_extra_data('os_is_maintained'):
             self.worsen_to_critical()
 
     def dnf_process_outdated_list_(self, outdated):
@@ -155,9 +155,21 @@ class CheckOsUpdates(NagiosPluginBase):
             )
         )
         outdated = len(outdated_list)
-        self.add_perf_data('os_outdated_packages', outdated)
+        self.add_perf_data(
+            'os_outdated_packages',
+            outdated,
+            '',
+            warn=self.package_updates_warning_on,
+            crit=self.package_updates_critical_on,
+        )
         security_updates = len([i for i in security_list if i['type'] == 'security'])
-        self.add_perf_data('os_security_updates', security_updates)
+        self.add_perf_data(
+            'os_security_updates',
+            security_updates,
+            '',
+            warn=self.security_updates_warning_on,
+            crit=self.security_updates_critical_on,
+        )
 
         self.finalize_outcome_(distribution_name)
 
@@ -177,16 +189,16 @@ class CheckOsUpdates(NagiosPluginBase):
 
     def determine_os_release_(self):
         self.distribution_name = ''
-        self.add_perf_data('os_id', 'unknown')
+        self.add_extra_data('os_id', 'unknown')
         try:
             release_file = self.read_file('/etc/os-release')
             for entry in self.grep_lines(CheckOsUpdates.OS_RELEASE_RE, release_file):
                 key = entry.group(1)
                 value = entry.group(2)
                 if key == 'ID':
-                    self.add_perf_data('os_id', value)
+                    self.add_extra_data('os_id', value)
                 elif key == 'VERSION_ID':
-                    self.add_perf_data('os_version', value)
+                    self.add_extra_data('os_version', value)
                 elif key == 'NAME':
                     self.distribution_name = value
         except IOError:
@@ -196,9 +208,9 @@ class CheckOsUpdates(NagiosPluginBase):
         self.determine_os_release_()
 
         kernel_release = next(self.read_command_output(['uname', '-r']))
-        self.add_perf_data('os_kernel', kernel_release)
+        self.add_extra_data('os_kernel', kernel_release)
 
-        os_id = self.get_perf_data('os_id')
+        os_id = self.get_extra_data('os_id')
         if os_id == 'unknown':
             self.worsen_to_critical()
             self.set_message('unknown OS')
@@ -208,7 +220,7 @@ class CheckOsUpdates(NagiosPluginBase):
             self.collect_centos_()
         else:
             self.worsen_to_critical()
-            self.set_message_from_perf('unsupported OS {os_id}')
+            self.set_message_from_data('unsupported OS {os_id}')
 
 
 def main():

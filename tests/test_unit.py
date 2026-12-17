@@ -16,6 +16,8 @@ def test_smoke():
 @pytest.mark.parametrize("inp, expected", [
     ("123B", "123B"),
     ("4MB", "4194304B"),
+    ("1.5K", "1536"),
+    ("0B", "0B"),
 ])
 def test_from_string(inp, expected):
     value = SmartUnit.from_string(inp)

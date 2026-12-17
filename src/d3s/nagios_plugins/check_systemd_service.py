@@ -19,6 +19,7 @@
 
 import re
 from d3s.nagios import NagiosPluginBase
+from d3s.units import SmartUnit
 
 
 class CheckSystemdService(NagiosPluginBase):
@@ -29,8 +30,9 @@ class CheckSystemdService(NagiosPluginBase):
 
     Example output:
 
-    SRV OK - httpd running, 12.6M, 6 tasks| \\
-        service_name=httpd,service_tasks=6,service_memory=12.6M
+    SRV OK - httpd running, 12.6M, 6 tasks|service_memory_bytes=13212058B service_tasks=6
+        service_memory=12.6M
+        service_name=httpd
     """
 
     DETAILS_BASE_RE = re.compile('''
@@ -45,7 +47,7 @@ class CheckSystemdService(NagiosPluginBase):
         self.add_param('service', NagiosPluginBase.REQUIRED_PARAMETER, '--service')
 
     def collect(self):
-        self.add_perf_data('service_name', self.service)
+        self.add_extra_data('service_name', self.service)
 
         is_enabled_output = self.read_command_output(['systemctl', 'is-enabled', self.service])
         is_enabled = self.contains_line(re.compile('^enabled$'), is_enabled_output)
@@ -61,17 +63,18 @@ class CheckSystemdService(NagiosPluginBase):
         for line in self.grep_lines(CheckSystemdService.DETAILS_BASE_RE, status_output):
             key = line.group(1)
             if key == 'Tasks':
-                self.add_perf_data('service_tasks', line.group(2))
+                self.add_perf_data('service_tasks', line.group(2), '')
             elif key == 'Memory':
-                self.add_perf_data('service_memory', line.group(2))
+                self.add_extra_data('service_memory', line.group(2))
+                self.add_perf_data('service_memory_bytes', round(float(SmartUnit.from_string(line.group(2)))), 'B')
 
         details = ', {service_memory}, {service_tasks} tasks'
         if not is_active:
-            self.set_message_from_perf('{service_name} not running')
+            self.set_message_from_data('{service_name} not running')
         elif not is_enabled:
-            self.set_message_from_perf('{service_name} running but not enabled' + details)
+            self.set_message_from_data('{service_name} running but not enabled' + details)
         else:
-            self.set_message_from_perf('{service_name} running' + details)
+            self.set_message_from_data('{service_name} running' + details)
 
 
 def main():

@@ -9,11 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+* Performance data respect Nagios format (Claude driven, @vhotspur reviewed)
+
 ### Added
 
+* Extra (non-performance) data are reported as long output (Claude driven, @vhotspur reviewed)
+* `check_memory`, `check_os_updates`: warning/critical limits in performance data (Claude driven, @vhotspur reviewed)
+* `check_systemd_service`: report memory usage in bytes (Claude driven, @vhotspur reviewed)
 * `nagios_d3s_status_dat_to_json` reports the times of the last and next check (Claude driven, @vhotspur reviewed)
 
 ### Changed
+
+* Plugin API: split performance data from extra
+  (`add_perf_data()` and `add_extra_data`) (Claude driven, @vhotspur reviewed)
 
 
 ## v2.2.0 - 2026-11-19

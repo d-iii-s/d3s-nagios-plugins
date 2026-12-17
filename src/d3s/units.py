@@ -49,10 +49,10 @@ class SmartUnit:
         So from a value of 64B create SmartUnit(64, 'B') and from 4MiB create
         SmartUnit(4*1024*1024, 'B').
         """
-        parts = re.match(r'(?P<number>\d+)(?P<sizeprefix>([KMGTkmgt][i]?)?)(?P<unit>[B]?)', value)
+        parts = re.match(r'(?P<number>\d+(?:\.\d+)?)(?P<sizeprefix>([KMGTkmgt][i]?)?)(?P<unit>[B]?)', value)
         if not parts:
             raise ValueError("This {} does not look like a unit.".format(value))
-        number = int(parts.group('number'))
+        number = float(parts.group('number'))
         sizeprefix = parts.group('sizeprefix')
         unit = parts.group('unit')
         return SmartUnit(number, sizeprefix, unit)

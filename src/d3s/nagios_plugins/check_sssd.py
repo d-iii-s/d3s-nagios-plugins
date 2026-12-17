@@ -29,7 +29,9 @@ class CheckSSSD(NagiosPluginBase):
 
     Example output:
 
-        SSSD OK - domain default is online|domain=default,status=online
+        SSSD OK - domain default is online
+        domain=default
+        status=online
 
     """
 
@@ -57,11 +59,11 @@ class CheckSSSD(NagiosPluginBase):
                 self.set_message('unable to query domain status: ' + ' '.join(output))
             return
         domain_status = result.group(1).lower()
-        self.add_perf_data('domain', self.domain)
-        self.add_perf_data('status', domain_status)
+        self.add_extra_data('domain', self.domain)
+        self.add_extra_data('status', domain_status)
         if domain_status != 'online':
             self.worsen_to_critical()
-        self.set_message_from_perf('domain {domain} is {status}')
+        self.set_message_from_data('domain {domain} is {status}')
 
 def main():
     """
