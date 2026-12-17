@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * `check_memory`, `check_os_updates`: warning/critical limits in performance data (Claude driven, @vhotspur reviewed)
 * `check_systemd_service`: report memory usage in bytes (Claude driven, @vhotspur reviewed)
 * `nagios_d3s_status_dat_to_json` reports the times of the last and next check (Claude driven, @vhotspur reviewed)
+* `AGENTS.md` with some basic rules (Claude driven, @vhotspur reviewed)
 
 ### Changed
 
