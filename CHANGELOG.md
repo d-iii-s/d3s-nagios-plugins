@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+### Added
+
+### Changed
+
+
+## v3.0.0 - 2026-12-18
+
+### Fixed
+
 * Performance data respect Nagios format (Claude driven, @vhotspur reviewed)
 
 ### Added
