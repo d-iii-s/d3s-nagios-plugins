@@ -20,8 +20,9 @@ BuildRequires:  pyproject-rpm-macros
 
 
 %description
-Contains plugins check_health, check_memory, check_os_updates, check_sssd and
-check_systemd_service, and the nagios_d3s_status_dat_to_json utility.
+Contains plugins check_health, check_memory, check_os_updates,
+check_package_versions, check_sssd and check_systemd_service, and the
+nagios_d3s_status_dat_to_json utility.
 
 %prep
 %autosetup -n d3s_nagios_plugins-%{version}
@@ -50,6 +51,7 @@ install -d %{buildroot}%{_libdir}/nagios/plugins
 mv %{buildroot}%{_bindir}/nagios_d3s_check_health %{buildroot}%{_libdir}/nagios/plugins/check_health
 mv %{buildroot}%{_bindir}/nagios_d3s_check_memory %{buildroot}%{_libdir}/nagios/plugins/check_memory
 mv %{buildroot}%{_bindir}/nagios_d3s_check_os_updates %{buildroot}%{_libdir}/nagios/plugins/check_os_updates
+mv %{buildroot}%{_bindir}/nagios_d3s_check_package_versions %{buildroot}%{_libdir}/nagios/plugins/check_package_versions
 mv %{buildroot}%{_bindir}/nagios_d3s_check_sssd %{buildroot}%{_libdir}/nagios/plugins/check_sssd
 mv %{buildroot}%{_bindir}/nagios_d3s_check_systemd_service %{buildroot}%{_libdir}/nagios/plugins/check_systemd_service
 

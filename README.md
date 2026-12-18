@@ -34,6 +34,14 @@ Checks available memory.
 Checks that GNU/Linux system is up-to-date.
 
 
+### `check_package_versions`
+
+Reports kernel, glibc and OpenSSL versions (and versions of other notable
+packages such as SSH, Nginx, Apache, PHP or libvirt as extra data). Supports
+DNF, APT and Pacman based systems. It does not warn, unless it cannot read the
+information.
+
+
 ### `check_sssd`
 
 Checks that SSSD domain is online.
