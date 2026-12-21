@@ -11,10 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+### Changed
+
+
+## v3.1.0 - 2026-12-21
+
+### Added
+
 * Plugin API: allow switches via `add_switch()` (@vhotspur)
 * `check_os_updates`: add `--maintained-release-is-ok` to not warn on maintained releases (@vhotspur)
-
-### Changed
 
 
 ## v3.0.0 - 2026-12-18
