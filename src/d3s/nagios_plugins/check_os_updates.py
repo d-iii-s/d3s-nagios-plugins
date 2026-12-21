@@ -53,6 +53,8 @@ class CheckOsUpdates(NagiosPluginBase):
         self.add_param('security_updates_warning_on', 5, '--security-updates-warning-limit')
         self.add_param('security_updates_critical_on', 5, '--security-updates-critical-limit')
 
+        self.add_switch('maintained_release_is_ok', '--maintained-release-is-ok')
+
     def update_eol_(self, product_id):
         eol_info = self.get_endoflife_info(
             product_id,
@@ -100,7 +102,7 @@ class CheckOsUpdates(NagiosPluginBase):
             self.security_updates_critical_on
         )
 
-        if self.get_extra_data('os_version') != self.get_extra_data('os_latest_version'):
+        if (not self.maintained_release_is_ok) and (self.get_extra_data('os_version') != self.get_extra_data('os_latest_version')):
             self.worsen_to_warning()
         if not self.get_extra_data('os_is_maintained'):
             self.worsen_to_critical()

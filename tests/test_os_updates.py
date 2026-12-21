@@ -86,6 +86,22 @@ FEDORA-2024-0000000002 security    Low                                  charlie-
     mp.run(CheckOsUpdates())
     assert mp.get_stdout() == "OS-UPDATES WARNING - Fedora 42 (43 available), 2 security updates, 3 out-dated packages|os_outdated_packages=3;50;200 os_security_updates=2;5;5\nos_id=fedora\nos_is_maintained=true\nos_kernel=7.0.0-test.fc42.x86_64\nos_latest_version=43\nos_version=42"
 
+def test_fedora_outdated_but_not_reported(mp):
+    patch_for_fedora(mp, 42, '7.0.0-test.fc42.x86_64',
+"""
+Available Upgrades
+alpha.x86_64                       1.2.5-1.fc43   updates
+bravo.x86_64                       1.3.0-1.fc43   updates
+charlie.noarch                     2.0.1-1.fc43   updates
+""",
+"""
+Name                   Type        Severity                                                 Package              Issued
+FEDORA-2024-0000000000 bugfix      None                                   alpha-1.2.3-2.fc42.x86_64 2024-01-01 00:00:00
+FEDORA-2024-0000000001 security    High                                   bravo-1.2.3-2.fc42.x86_64 2024-01-02 00:00:00
+FEDORA-2024-0000000002 security    Low                                  charlie-1.2.3-2.fc42.x86_64 2024-01-03 00:00:00
+""")
+    mp.run(CheckOsUpdates(), '--maintained-release-is-ok')
+    assert mp.get_stdout() == "OS-UPDATES OK - Fedora 42 (43 available), 2 security updates, 3 out-dated packages|os_outdated_packages=3;50;200 os_security_updates=2;5;5\nos_id=fedora\nos_is_maintained=true\nos_kernel=7.0.0-test.fc42.x86_64\nos_latest_version=43\nos_version=42"
 
 def test_fedora_unmaintained(mp):
     patch_for_fedora(mp, 38, '6.0.0-test.fc38.x86_64',
