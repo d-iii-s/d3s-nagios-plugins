@@ -23,7 +23,7 @@ jobs:
           pip install --root ${{github.workspace}}/pkg-deb --prefix /usr .
           find ${{github.workspace}}/pkg-deb
 
-      - uses: jiro4989/build-deb-action@v3
+      - uses: jiro4989/build-deb-action@v4
         with:
           package_root: ${{github.workspace}}/pkg-deb
           package: ${{ env.PACKAGE_NAME }}
