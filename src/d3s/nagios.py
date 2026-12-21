@@ -52,6 +52,9 @@ class NagiosPluginBase:
         self.extra_data_ = {}
         self.params = {}
 
+    def add_switch(self, dest, param_name):
+        self.add_param(dest, False, param_name, 'SWITCH')
+
     def add_param(self, dest, default_value, param_name, type=None):
         if type is None:
             if isinstance(default_value, float):
@@ -224,13 +227,22 @@ class NagiosPluginBase:
             formatter_class=argparse.RawDescriptionHelpFormatter,
         )
         for param_name, info in self.params.items():
-            parser.add_argument(
-                param_name,
-                dest=info['dest'],
-                default=None,
-                type=info['type'],
-                required=info['required'],
-            )
+            if info['type'] == 'SWITCH':
+                parser.add_argument(
+                    param_name,
+                    dest=info['dest'],
+                    default=None,
+                    action='store_true',
+                    required=False,
+                )
+            else:
+                parser.add_argument(
+                    param_name,
+                    dest=info['dest'],
+                    default=None,
+                    type=info['type'],
+                    required=info['required'],
+                )
         args = parser.parse_args()
         for param_name, info in self.params.items():
             val = getattr(args, info['dest'])
